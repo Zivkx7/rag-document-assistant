@@ -55,8 +55,15 @@ public class DocumentIngestionService {
             log.info("Dokument {} indeksiran, {} chunk-ova", documentId, chunks.size());
         } catch (Exception e) {
             log.error("Greska pri obradi dokumenta {}", documentId, e);
-            markStatus(documentId, DocumentStatus.FAILED, e.getMessage(), null);
+            markStatus(documentId, DocumentStatus.FAILED, truncate(e.getMessage()), null);
         }
+    }
+
+    private static String truncate(String message) {
+        if (message == null) {
+            return null;
+        }
+        return message.length() > 1000 ? message.substring(0, 1000) + "..." : message;
     }
 
     @Transactional

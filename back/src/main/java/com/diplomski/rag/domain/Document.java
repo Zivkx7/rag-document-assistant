@@ -41,6 +41,7 @@ public class Document {
     @Column(nullable = false)
     private DocumentStatus status;
 
+    @Column(columnDefinition = "text")
     private String failureReason;
 
     private Integer chunkCount;
