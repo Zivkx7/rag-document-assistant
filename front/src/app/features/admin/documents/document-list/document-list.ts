@@ -1,0 +1,101 @@
+import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { DocumentService } from '../../../../core/services/document.service';
+import { DocumentResponse } from '../../../../core/models/document.model';
+import { ErrorResponse } from '../../../../core/models/error-response.model';
+
+const ACTIVE_STATUSES = new Set(['UPLOADED', 'PROCESSING']);
+const POLL_INTERVAL_MS = 3000;
+
+@Component({
+  selector: 'app-document-list',
+  imports: [],
+  templateUrl: './document-list.html',
+  styleUrl: './document-list.css',
+})
+export class DocumentList implements OnInit, OnDestroy {
+  private readonly documentService = inject(DocumentService);
+  private pollHandle?: ReturnType<typeof setInterval>;
+
+  readonly documents = signal<DocumentResponse[]>([]);
+  readonly loading = signal(false);
+  readonly uploading = signal(false);
+  readonly errorMessage = signal<string | null>(null);
+
+  ngOnInit(): void {
+    this.refresh();
+    this.pollHandle = setInterval(() => {
+      if (this.documents().some((doc) => ACTIVE_STATUSES.has(doc.status))) {
+        this.refresh();
+      }
+    }, POLL_INTERVAL_MS);
+  }
+
+  ngOnDestroy(): void {
+    if (this.pollHandle) {
+      clearInterval(this.pollHandle);
+    }
+  }
+
+  refresh(): void {
+    this.loading.set(true);
+    this.documentService.list().subscribe({
+      next: (docs) => {
+        this.documents.set(docs);
+        this.loading.set(false);
+      },
+      error: () => this.loading.set(false),
+    });
+  }
+
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) {
+      return;
+    }
+
+    this.uploading.set(true);
+    this.errorMessage.set(null);
+
+    this.documentService.upload(file).subscribe({
+      next: () => {
+        this.uploading.set(false);
+        input.value = '';
+        this.refresh();
+      },
+      error: (err: HttpErrorResponse) => {
+        this.uploading.set(false);
+        input.value = '';
+        const body = err.error as ErrorResponse | undefined;
+        this.errorMessage.set(body?.message ?? 'Upload nije uspeo.');
+      },
+    });
+  }
+
+  deleteDocument(id: number): void {
+    if (!confirm('Da li sigurno zelis da obrises ovaj dokument?')) {
+      return;
+    }
+    this.documentService.delete(id).subscribe({
+      next: () => this.refresh(),
+    });
+  }
+
+  statusLabel(status: DocumentResponse['status']): string {
+    switch (status) {
+      case 'UPLOADED':
+        return 'Uploadovan';
+      case 'PROCESSING':
+        return 'Obrada u toku';
+      case 'INDEXED':
+        return 'Indeksiran';
+      case 'FAILED':
+        return 'Neuspesno';
+    }
+  }
+
+  formatSize(bytes: number): string {
+    return `${(bytes / 1024).toFixed(1)} KB`;
+  }
+}
