@@ -7,6 +7,7 @@ import com.diplomski.rag.dto.auth.ChangePasswordRequest;
 import com.diplomski.rag.dto.auth.LoginRequest;
 import com.diplomski.rag.dto.auth.RegisterRequest;
 import com.diplomski.rag.dto.auth.UserProfileResponse;
+import com.diplomski.rag.dto.auth.UserSummaryResponse;
 import com.diplomski.rag.exception.ApiException;
 import com.diplomski.rag.repository.UserRepository;
 import com.diplomski.rag.security.JwtService;
@@ -16,6 +17,8 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 public class AuthService {
@@ -93,5 +96,11 @@ public class AuthService {
 
         user.setPassword(passwordEncoder.encode(request.newPassword()));
         userRepository.save(user);
+    }
+
+    public List<UserSummaryResponse> listUsers() {
+        return userRepository.findAll().stream()
+                .map(UserSummaryResponse::from)
+                .toList();
     }
 }

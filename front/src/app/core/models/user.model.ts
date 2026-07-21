@@ -28,3 +28,11 @@ export interface ChangePasswordRequest {
   currentPassword: string;
   newPassword: string;
 }
+
+export interface UserSummary {
+  id: number;
+  username: string;
+  email: string;
+  role: Role;
+  createdAt: string;
+}
