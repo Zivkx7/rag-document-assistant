@@ -1,0 +1,91 @@
+<div class="mx-auto max-w-lg px-4 py-8">
+  <h1 class="mb-6 text-xl font-semibold text-slate-900 dark:text-slate-100">Profil</h1>
+
+  @if (loadingProfile()) {
+    <p class="text-sm text-slate-400 dark:text-slate-500">Ucitavanje...</p>
+  } @else if (profile(); as p) {
+    <div class="mb-8 rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+      <dl class="space-y-3 text-sm">
+        <div class="flex justify-between">
+          <dt class="text-slate-500 dark:text-slate-400">Korisnicko ime</dt>
+          <dd class="font-medium text-slate-900 dark:text-slate-100">{{ p.username }}</dd>
+        </div>
+        <div class="flex justify-between">
+          <dt class="text-slate-500 dark:text-slate-400">Email</dt>
+          <dd class="font-medium text-slate-900 dark:text-slate-100">{{ p.email }}</dd>
+        </div>
+        <div class="flex justify-between">
+          <dt class="text-slate-500 dark:text-slate-400">Rola</dt>
+          <dd class="font-medium text-slate-900 dark:text-slate-100">
+            {{ p.role === 'ADMIN' ? 'Administrator' : 'Korisnik' }}
+          </dd>
+        </div>
+        <div class="flex justify-between">
+          <dt class="text-slate-500 dark:text-slate-400">Nalog kreiran</dt>
+          <dd class="font-medium text-slate-900 dark:text-slate-100">{{ p.createdAt | date: 'dd.MM.yyyy.' }}</dd>
+        </div>
+      </dl>
+    </div>
+  }
+
+  <div class="rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+    <h2 class="mb-4 text-sm font-semibold text-slate-900 dark:text-slate-100">Promena lozinke</h2>
+
+    <form [formGroup]="passwordForm" (ngSubmit)="submitPasswordChange()" class="space-y-4">
+      <div>
+        <label for="currentPassword" class="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">
+          Trenutna lozinka
+        </label>
+        <input
+          id="currentPassword"
+          type="password"
+          formControlName="currentPassword"
+          autocomplete="current-password"
+          class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-slate-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-slate-500"
+        />
+      </div>
+
+      <div>
+        <label for="newPassword" class="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">
+          Nova lozinka
+        </label>
+        <input
+          id="newPassword"
+          type="password"
+          formControlName="newPassword"
+          autocomplete="new-password"
+          class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-slate-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-slate-500"
+        />
+        <p class="mt-1 text-xs text-slate-400 dark:text-slate-500">Minimum 8 karaktera.</p>
+      </div>
+
+      <div>
+        <label for="confirmPassword" class="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">
+          Potvrdi novu lozinku
+        </label>
+        <input
+          id="confirmPassword"
+          type="password"
+          formControlName="confirmPassword"
+          autocomplete="new-password"
+          class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-slate-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-slate-500"
+        />
+      </div>
+
+      @if (passwordError()) {
+        <p class="text-sm text-red-600 dark:text-red-400">{{ passwordError() }}</p>
+      }
+      @if (passwordSuccess()) {
+        <p class="text-sm text-emerald-600 dark:text-emerald-400">Lozinka je uspesno promenjena.</p>
+      }
+
+      <button
+        type="submit"
+        [disabled]="passwordForm.invalid || passwordLoading()"
+        class="w-full rounded-lg bg-slate-900 px-3 py-2 text-sm font-medium text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-300"
+      >
+        {{ passwordLoading() ? 'Cuvanje...' : 'Sacuvaj novu lozinku' }}
+      </button>
+    </form>
+  </div>
+</div>

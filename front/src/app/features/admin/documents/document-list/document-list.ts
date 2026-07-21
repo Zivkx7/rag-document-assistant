@@ -98,4 +98,15 @@ export class DocumentList implements OnInit, OnDestroy {
   formatSize(bytes: number): string {
     return `${(bytes / 1024).toFixed(1)} KB`;
   }
+
+  statusBadgeClasses(status: DocumentResponse['status']): string {
+    const base = 'rounded-full px-2 py-1 text-xs font-medium';
+    if (status === 'INDEXED') {
+      return `${base} bg-emerald-100 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400`;
+    }
+    if (status === 'FAILED') {
+      return `${base} bg-red-100 text-red-700 dark:bg-red-500/10 dark:text-red-400`;
+    }
+    return `${base} bg-amber-100 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400`;
+  }
 }

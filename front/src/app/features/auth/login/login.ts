@@ -4,10 +4,11 @@ import { Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../../core/services/auth.service';
 import { ErrorResponse } from '../../../core/models/error-response.model';
+import { ThemeToggle } from '../../../shared/components/theme-toggle/theme-toggle';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, ThemeToggle],
   templateUrl: './login.html',
   styleUrl: './login.css',
 })

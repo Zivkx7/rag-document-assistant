@@ -3,8 +3,10 @@ package com.diplomski.rag.service;
 import com.diplomski.rag.domain.Role;
 import com.diplomski.rag.domain.User;
 import com.diplomski.rag.dto.auth.AuthResponse;
+import com.diplomski.rag.dto.auth.ChangePasswordRequest;
 import com.diplomski.rag.dto.auth.LoginRequest;
 import com.diplomski.rag.dto.auth.RegisterRequest;
+import com.diplomski.rag.dto.auth.UserProfileResponse;
 import com.diplomski.rag.exception.ApiException;
 import com.diplomski.rag.repository.UserRepository;
 import com.diplomski.rag.security.JwtService;
@@ -72,5 +74,24 @@ public class AuthService {
         String token = jwtService.generateToken(userDetailsService.loadUserByUsername(user.getUsername()));
 
         return new AuthResponse(token, user.getUsername(), user.getRole().name());
+    }
+
+    public UserProfileResponse getProfile(String username) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> ApiException.notFound("Korisnik nije pronadjen"));
+        return UserProfileResponse.from(user);
+    }
+
+    @Transactional
+    public void changePassword(String username, ChangePasswordRequest request) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> ApiException.notFound("Korisnik nije pronadjen"));
+
+        if (!passwordEncoder.matches(request.currentPassword(), user.getPassword())) {
+            throw ApiException.badRequest("Trenutna lozinka nije tacna");
+        }
+
+        user.setPassword(passwordEncoder.encode(request.newPassword()));
+        userRepository.save(user);
     }
 }

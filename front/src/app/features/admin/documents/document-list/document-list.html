@@ -1,11 +1,11 @@
 <div class="mx-auto max-w-4xl px-4 py-8">
-  <h1 class="mb-1 text-xl font-semibold text-slate-900">Dokumenti</h1>
-  <p class="mb-6 text-sm text-slate-500">Upload i pregled statusa indeksiranja PDF dokumenata.</p>
+  <h1 class="mb-1 text-xl font-semibold text-slate-900 dark:text-slate-100">Dokumenti</h1>
+  <p class="mb-6 text-sm text-slate-500 dark:text-slate-400">Upload i pregled statusa indeksiranja PDF dokumenata.</p>
 
-  <div class="mb-6 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center">
+  <div class="mb-6 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center dark:border-slate-700 dark:bg-slate-900">
     <label
       for="file-upload"
-      class="inline-block cursor-pointer rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-700"
+      class="inline-block cursor-pointer rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-700 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-300"
       [class.pointer-events-none]="uploading()"
       [class.opacity-50]="uploading()"
     >
@@ -21,18 +21,18 @@
     />
 
     @if (errorMessage()) {
-      <p class="mt-3 text-sm text-red-600">{{ errorMessage() }}</p>
+      <p class="mt-3 text-sm text-red-600 dark:text-red-400">{{ errorMessage() }}</p>
     }
   </div>
 
   @if (loading() && documents().length === 0) {
-    <p class="text-sm text-slate-400">Ucitavanje...</p>
+    <p class="text-sm text-slate-400 dark:text-slate-500">Ucitavanje...</p>
   } @else if (documents().length === 0) {
-    <p class="text-sm text-slate-400">Nema uploadovanih dokumenata.</p>
+    <p class="text-sm text-slate-400 dark:text-slate-500">Nema uploadovanih dokumenata.</p>
   } @else {
-    <div class="overflow-hidden rounded-xl border border-slate-200">
+    <div class="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800">
       <table class="w-full text-left text-sm">
-        <thead class="bg-slate-50 text-xs uppercase text-slate-500">
+        <thead class="bg-slate-50 text-xs uppercase text-slate-500 dark:bg-slate-900 dark:text-slate-400">
           <tr>
             <th class="px-4 py-3 font-medium">Naziv</th>
             <th class="px-4 py-3 font-medium">Velicina</th>
@@ -42,36 +42,28 @@
             <th class="px-4 py-3"></th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-slate-100">
+        <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
           @for (doc of documents(); track doc.id) {
             <tr>
-              <td class="px-4 py-3 text-slate-800">
+              <td class="px-4 py-3 text-slate-800 dark:text-slate-200">
                 {{ doc.originalFilename }}
                 @if (doc.status === 'FAILED' && doc.failureReason) {
-                  <p class="mt-0.5 text-xs text-red-500">{{ doc.failureReason }}</p>
+                  <p class="mt-0.5 text-xs text-red-500 dark:text-red-400">{{ doc.failureReason }}</p>
                 }
               </td>
-              <td class="px-4 py-3 text-slate-500">{{ formatSize(doc.sizeBytes) }}</td>
+              <td class="px-4 py-3 text-slate-500 dark:text-slate-400">{{ formatSize(doc.sizeBytes) }}</td>
               <td class="px-4 py-3">
-                <span
-                  class="rounded-full px-2 py-1 text-xs font-medium"
-                  [class.bg-amber-100]="doc.status === 'UPLOADED' || doc.status === 'PROCESSING'"
-                  [class.text-amber-700]="doc.status === 'UPLOADED' || doc.status === 'PROCESSING'"
-                  [class.bg-emerald-100]="doc.status === 'INDEXED'"
-                  [class.text-emerald-700]="doc.status === 'INDEXED'"
-                  [class.bg-red-100]="doc.status === 'FAILED'"
-                  [class.text-red-700]="doc.status === 'FAILED'"
-                >
+                <span [class]="statusBadgeClasses(doc.status)">
                   {{ statusLabel(doc.status) }}
                 </span>
               </td>
-              <td class="px-4 py-3 text-slate-500">{{ doc.chunkCount ?? '-' }}</td>
-              <td class="px-4 py-3 text-slate-500">{{ doc.uploadedBy }}</td>
+              <td class="px-4 py-3 text-slate-500 dark:text-slate-400">{{ doc.chunkCount ?? '-' }}</td>
+              <td class="px-4 py-3 text-slate-500 dark:text-slate-400">{{ doc.uploadedBy }}</td>
               <td class="px-4 py-3 text-right">
                 <button
                   type="button"
                   (click)="deleteDocument(doc.id)"
-                  class="text-xs font-medium text-red-600 hover:underline"
+                  class="text-xs font-medium text-red-600 hover:underline dark:text-red-400"
                 >
                   Obrisi
                 </button>

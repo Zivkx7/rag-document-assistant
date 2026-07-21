@@ -16,3 +16,15 @@ export interface RegisterRequest {
   email: string;
   password: string;
 }
+
+export interface UserProfile {
+  username: string;
+  email: string;
+  role: Role;
+  createdAt: string;
+}
+
+export interface ChangePasswordRequest {
+  currentPassword: string;
+  newPassword: string;
+}
