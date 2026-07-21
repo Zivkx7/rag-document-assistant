@@ -1,0 +1,91 @@
+### Promenljive
+@baseUrl = http://localhost:8080/api
+
+### 1. Registracija admina (prvi registrovani korisnik automatski postaje ADMIN)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "username": "admin1",
+  "email": "admin1@example.com",
+  "password": "password123"
+}
+
+### 2. Registracija obicnog korisnika (svaki sledeci je USER)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "username": "user1",
+  "email": "user1@example.com",
+  "password": "password123"
+}
+
+### 3. Login kao admin -> token se cuva u promenljivoj adminToken
+# @name loginAdmin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin1",
+  "password": "password123"
+}
+
+> {%
+    client.global.set("adminToken", response.body.token);
+%}
+
+### 4. Login kao user -> token se cuva u promenljivoj userToken
+# @name loginUser
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "user1",
+  "password": "password123"
+}
+
+> {%
+    client.global.set("userToken", response.body.token);
+%}
+
+### 5. Lista dokumenata (ADMIN ili USER)
+GET {{baseUrl}}/documents
+Authorization: Bearer {{adminToken}}
+
+### 6. Upload PDF dokumenta (samo ADMIN) - izmeni putanju ka fajlu
+POST {{baseUrl}}/documents
+Authorization: Bearer {{adminToken}}
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="file"; filename="test.pdf"
+Content-Type: application/pdf
+
+< ./test.pdf
+--WebAppBoundary--
+
+### 7. Upload kao USER -> ocekujemo 403 Forbidden
+POST {{baseUrl}}/documents
+Authorization: Bearer {{userToken}}
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="file"; filename="test.pdf"
+Content-Type: application/pdf
+
+< ./test.pdf
+--WebAppBoundary--
+
+### 8. Pitanje u chatu (potreban validan OPENAI_API_KEY i bar jedan INDEXED dokument)
+POST {{baseUrl}}/chat/ask
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "question": "O cemu govori dokument?"
+}
+
+### 9. Brisanje dokumenta (samo ADMIN) - izmeni {id}
+DELETE {{baseUrl}}/documents/1
+Authorization: Bearer {{adminToken}}
