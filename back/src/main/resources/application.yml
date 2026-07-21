@@ -50,6 +50,7 @@ app:
     upload-dir: ${UPLOAD_DIR:./uploads}
   rag:
     top-k: 5
+    similarity-threshold: ${RAG_SIMILARITY_THRESHOLD:0.58}
 
 springdoc:
   swagger-ui:

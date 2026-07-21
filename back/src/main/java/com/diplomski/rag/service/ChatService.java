@@ -29,15 +29,18 @@ public class ChatService {
     private final VectorStore vectorStore;
     private final ChatClient chatClient;
     private final int topK;
+    private final double similarityThreshold;
 
     public ChatService(
             VectorStore vectorStore,
             ChatModel chatModel,
-            @Value("${app.rag.top-k:5}") int topK
+            @Value("${app.rag.top-k:5}") int topK,
+            @Value("${app.rag.similarity-threshold:0.58}") double similarityThreshold
     ) {
         this.vectorStore = vectorStore;
         this.chatClient = ChatClient.builder(chatModel).build();
         this.topK = topK;
+        this.similarityThreshold = similarityThreshold;
     }
 
     public AskResponse ask(String question) {
@@ -45,6 +48,7 @@ public class ChatService {
                 SearchRequest.builder()
                         .query(question)
                         .topK(topK)
+                        .similarityThreshold(similarityThreshold)
                         .build());
 
         if (results.isEmpty()) {
